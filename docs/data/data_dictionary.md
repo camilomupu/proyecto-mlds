@@ -27,3 +27,42 @@ Cada observación corresponde a un parche de imagen satelital Sentinel-2 almacen
 | `Residential` | Zonas residenciales | 3,000 |
 | `River` | Ríos y cauces de agua | 2,500 |
 | `SeaLake` | Mares y lagos | 3,000 |
+
+## Nombres de columnas en las tablas generadas por el código
+
+Las tablas que producen los scripts usan nombres en español. Equivalencias con la tabla anterior:
+
+| Tabla anterior | Columna en los CSV |
+| --- | --- |
+| `image_path` | `ruta` (relativa a `data/raw/EuroSAT_RGB/`) |
+| `width` / `height` / `channels` | `ancho` / `alto` / `canales` |
+| `label` | `clase` |
+
+## Tabla de características (`data/processed/eurosat_features.csv`)
+
+Generada por `scripts/eda/main.py` o `scripts/preprocessing/main.py`. Tiene una fila por imagen (27 000 antes de limpiar) y las 5 columnas de metadatos más las siguientes. Los píxeles están en escala 0-255.
+
+| Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
+| --- | --- | --- | --- | --- |
+| media_r, media_g, media_b | Intensidad media de cada canal en la imagen | Real (`float`) | 0 a 255 | Calculada de los píxeles |
+| desv_r, desv_g, desv_b | Desviación estándar de cada canal en la imagen | Real (`float`) | 0 a 127.5 | Calculada de los píxeles |
+| brillo | Luminancia media: 0.299 R + 0.587 G + 0.114 B | Real (`float`) | 0 a 255 | Calculada de los píxeles |
+| contraste | Desviación estándar de la luminancia (textura global) | Real (`float`) | 0 a 127.5 | Calculada de los píxeles |
+| exceso_verde | 2·media_g − media_r − media_b (índice de verdor; alto en vegetación) | Real (`float`) | −510 a 510 | Calculada de los píxeles |
+| hash_pixeles | Huella MD5 de los píxeles; sirve para detectar duplicados exactos | Texto (`str`) | 32 caracteres hexadecimales; vacío si la imagen no se pudo leer | Calculada de los píxeles |
+| legible | Indica si la imagen se pudo abrir | Booleano (`bool`) | `True` / `False` | Calculada al leer |
+
+Si una imagen no se puede leer, sus características numéricas quedan vacías (`NaN`) y `legible` es `False`.
+
+## Tabla limpia con partición (`data/processed/eurosat_clean_split.csv`)
+
+Es la tabla anterior sin las imágenes eliminadas por la limpieza, más una columna:
+
+| Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
+| --- | --- | --- | --- | --- |
+| particion | Conjunto al que pertenece la imagen (estratificado por clase, semilla 42) | Categórica (`str`) | `train` (70 %), `val` (15 %), `test` (15 %) | Generada por `stratified_split` |
+
+## Otros archivos de salida
+
+- `normalization_stats.json`: `mean` y `std` por canal (R, G, B), escala [0, 1], más `n_imagenes` usadas (solo entrenamiento).
+- `class_mapping.json`: asignación de cada clase a un entero de 0 a 9 (orden alfabético de las clases).

@@ -23,8 +23,17 @@ Desarrollar, documentar y desplegar un modelo de visión por computador capaz de
 
 - `docs/` — Documentación TDSP por fase (`business_understanding/`, `data/`, `modeling/`, `deployment/`, `acceptance/`).
 - `scripts/` — Notebooks y scripts ejecutables por etapa (`data_acquisition/`, `eda/`, `preprocessing/`, `training/`, `evaluation/`).
-- `src/` — Código fuente modular del paquete en Python.
+- `src/eurosat_landuse/` — Código fuente modular: `database/` (carga), `preprocessing/` (limpieza y partición), `eda/` (análisis), `visualization/` (figuras).
 - `pyproject.toml` — Definición y dependencias del proyecto.
+
+## ▶️ Cómo ejecutar (fases 1 y 2)
+
+```bash
+pip install -e .
+python scripts/data_acquisition/main.py     # descarga EuroSAT en data/raw/ (o use carga_datos.ipynb)
+python scripts/eda/main.py                  # genera docs/data/data_summary.md y docs/data/figures/
+python scripts/preprocessing/main.py        # genera data/processed/ (no se versiona)
+```
 
 ## 👥 Integrantes
 

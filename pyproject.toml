@@ -3,13 +3,21 @@ requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nombre_paquete"
-version = "0.1.0"
-authors = [{name = "autor1", email = "correo@correo.com"}]
-description = "Descripción del proyecto"
-requires-python = ">3.8"
+name = "eurosat_landuse"
+version = "0.2.0"
+authors = [
+    {name = "Daniel Camilo Muñoz Puentes", email = "completar@unal.edu.co"},
+    {name = "Daniel Felipe Pacheco Monroy", email = "dfpachecom@unal.edu.co"},
+]
+description = "Clasificación de uso del suelo con imágenes satelitales Sentinel-2 (EuroSAT)"
+readme = "README.md"
+requires-python = ">=3.9"
 dependencies = [
-    "numpy"
+    "numpy",
+    "pandas",
+    "pillow",
+    "matplotlib",
+    "scikit-learn",
 ]
 
 [tool.setuptools.packages.find]

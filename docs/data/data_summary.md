@@ -26,7 +26,8 @@
 | Casi uniformes (contraste < 2) | 2052 |
 
 - Brillo atípico por clase: Industrial (116), AnnualCrop (113), Residential (70), PermanentCrop (49), Highway (47), HerbaceousVegetation (8).
-- Imágenes casi uniformes por clase: SeaLake (1933), Forest (119).
+- Imágenes casi uniformes por clase: SeaLake (1933), Forest (119). Son el 64 % de SeaLake: más que un defecto, es un rasgo propio de esa clase (superficies homogéneas).
+- **Valores faltantes:** una imagen ilegible no tendría características (quedarían en `NaN`); la política es eliminarla en lugar de imputar, porque no hay forma fiable de reconstruir sus píxeles. Se encontraron 0 casos.
 
 **Acciones de limpieza aplicadas** (`src/eurosat_landuse/preprocessing/cleaning.py`):
 
@@ -51,8 +52,8 @@ La variable objetivo es `clase` (10 categorías de uso del suelo, multiclase y e
 | Residential | 3000 | 11.1 |
 | SeaLake | 3000 | 11.1 |
 | Highway | 2500 | 9.3 |
-| PermanentCrop | 2500 | 9.3 |
 | Industrial | 2500 | 9.3 |
+| PermanentCrop | 2500 | 9.3 |
 | River | 2500 | 9.3 |
 | Pasture | 2000 | 7.4 |
 
@@ -144,6 +145,15 @@ Se midió cuánto separa cada característica a las clases con ANOVA (F) e infor
 | Residential | 2100 | 450 | 450 | 3000 |
 | River | 1750 | 375 | 375 | 2500 |
 | SeaLake | 2100 | 450 | 450 | 3000 |
+
+## Conclusiones
+
+1. **Calidad:** No se encontraron imágenes ilegibles, de tamaño incorrecto, con valores faltantes ni duplicadas; no fue necesario eliminar ninguna.
+2. **Balance:** la razón entre la clase mayor y la menor es 1.50:1 (AnnualCrop frente a Pasture). Basta con partición estratificada y reportar macro-F1 junto con la exactitud; no hace falta remuestrear.
+3. **Variables más informativas:** La **dispersión de intensidades** dentro de la imagen (desviaciones por canal y contraste; F medio 6,284) separa las clases mejor que el **color medio** (F medio 2,579): la variación interna de la escena importa más que su tono. La más discriminante es `desv_b`.
+4. **Redundancia:** las características de color están muy correlacionadas entre sí (máximo r = 0.99, brillo–media_g); un modelo lineal sobre ellas debe usar pocas o regularizarse.
+5. **Clases difíciles:** los pares más cercanos son AnnualCrop–PermanentCrop (0.73); Forest–SeaLake (0.81); Highway–Residential (0.83); se espera que concentren los errores del modelo y se revisarán en su matriz de confusión.
+6. **Límite de las características globales:** las nueve características resumen color y contraste, pero no la forma ni la disposición espacial (carreteras, ríos, parcelas), y en el PCA las clases se solapan. Esto justifica un modelo convolucional sobre los píxeles normalizados con las estadísticas de entrenamiento.
 
 ## Reflexión y siguientes pasos
 

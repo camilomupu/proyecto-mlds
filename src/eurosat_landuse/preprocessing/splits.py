@@ -6,8 +6,6 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from eurosat_landuse.preprocessing.images import read_image
-
 SEED = 42
 
 
@@ -28,19 +26,19 @@ def stratified_split(df: pd.DataFrame, val: float = 0.15, test: float = 0.15,
     return out
 
 
-def compute_channel_stats(df_train: pd.DataFrame, raiz) -> dict:
-    """Media y desviación por canal (en escala [0, 1]) calculadas SOLO con entrenamiento."""
-    from pathlib import Path
+def compute_channel_stats(df_train: pd.DataFrame) -> dict:
+    """Media y desviación por canal (en escala [0, 1]) calculadas SOLO con entrenamiento.
 
-    raiz = Path(raiz)
-    n = 0
-    suma = np.zeros(3)
-    suma2 = np.zeros(3)
-    for ruta in df_train["ruta"]:
-        x = read_image(raiz / ruta).astype(np.float64) / 255.0
-        n += x.shape[0] * x.shape[1]
-        suma += x.sum(axis=(0, 1))
-        suma2 += (x ** 2).sum(axis=(0, 1))
-    media = suma / n
-    std = np.sqrt(suma2 / n - media ** 2)
-    return {"mean": media.tolist(), "std": std.tolist(), "n_imagenes": int(len(df_train))}
+    Se obtienen de las características por imagen (``media_*`` y ``desv_*``) sin volver a leer
+    los píxeles. Como tras la limpieza todas las imágenes tienen 64x64 píxeles, la media global
+    es el promedio de las medias y la varianza global es
+    promedio(desv² + media²) - media_global².
+    """
+    medias, desvs = [], []
+    for c in "rgb":
+        m = df_train[f"media_{c}"].to_numpy(dtype=np.float64)
+        s = df_train[f"desv_{c}"].to_numpy(dtype=np.float64)
+        media = m.mean()
+        medias.append(float(media / 255.0))
+        desvs.append(float(np.sqrt((s ** 2 + m ** 2).mean() - media ** 2) / 255.0))
+    return {"mean": medias, "std": desvs, "n_imagenes": int(len(df_train))}

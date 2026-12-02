@@ -69,10 +69,11 @@ El límite semanal para registrar los avances es el jueves a las 12:00 p.m.
 
 - **Daniel Camilo Muñoz Puentes**
 - **Daniel Felipe Pacheco Monroy**
+- **César Felipe Pineda Ortiz**
 
-El equipo está conformado por dos integrantes que participarán de forma transversal en todas las fases del proyecto. Ambos compartiremos la responsabilidad de los roles, incluido el liderazgo, y nos repartiremos las tareas de coordinación, datos, modelamiento, despliegue y documentación. La idea es que los dos tengamos apropiación del proyecto y podamos explicar y defender cualquier parte de él.
+El equipo está conformado por tres integrantes que participarán de forma transversal en todas las fases del proyecto. Los tres compartiremos la responsabilidad de los roles, incluido el liderazgo, y nos repartiremos las tareas de coordinación, datos, modelamiento, despliegue y documentación. La idea es que todos tengamos apropiación del proyecto y podamos explicar y defender cualquier parte de él.
 
-Los roles de TDSP que cubriremos entre los dos son:
+Los roles de TDSP que cubriremos entre los tres son:
 
 - **Líder de proyecto (compartido):** coordina el avance, prioriza tareas y vela por las entregas semanales.
 - **Científico de datos:** diseña los experimentos, entrena los modelos y analiza los resultados.
@@ -80,7 +81,7 @@ Los roles de TDSP que cubriremos entre los dos son:
 - **Arquitecto de soluciones:** define cómo se conectan los datos, el modelo y la demo, y documenta esa arquitectura.
 - **Responsable de reproducibilidad y MLOps:** mantiene git, DVC, MLflow y la documentación de experimentos.
 
-Estos roles no son cargos fijos: los dos los compartimos y nos los repartimos según la fase, con la idea de que ambos tengamos dominio completo del proyecto y podamos participar en cualquier parte.
+Estos roles no son cargos fijos: los tres los compartimos y nos los repartimos según la fase, con la idea de que todos tengamos dominio completo del proyecto y podamos participar en cualquier parte.
 
 ## Presupuesto
 

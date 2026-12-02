@@ -8,6 +8,7 @@ version = "0.2.0"
 authors = [
     {name = "Daniel Camilo Muñoz Puentes", email = "completar@unal.edu.co"},
     {name = "Daniel Felipe Pacheco Monroy", email = "dfpachecom@unal.edu.co"},
+    {name = "César Felipe Pineda Ortiz", email = "cfpinedao@unal.edu.co"},
 ]
 description = "Clasificación de uso del suelo con imágenes satelitales Sentinel-2 (EuroSAT)"
 readme = "README.md"

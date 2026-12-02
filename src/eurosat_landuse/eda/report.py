@@ -25,7 +25,8 @@ def render_summary(*, feats: pd.DataFrame, limpio: pd.DataFrame, q: dict, accion
                    dist: pd.DataFrame, pares: list, pca_var: list, split: pd.DataFrame,
                    stats: dict, figuras: dict) -> str:
     n = len(feats)
-    conteo = feats["clase"].value_counts()
+    # Orden estable: por cantidad descendente y, en empates, alfabético.
+    conteo = feats["clase"].value_counts().sort_index().sort_values(ascending=False, kind="stable")
     mayor, menor = conteo.idxmax(), conteo.idxmin()
     razon = conteo.max() / conteo.min()
     vistas = limpio.groupby("clase")["brillo"].median()
@@ -37,6 +38,31 @@ def render_summary(*, feats: pd.DataFrame, limpio: pd.DataFrame, q: dict, accion
     cp = max_par.index[0]
     sp = split.groupby(["particion", "clase"]).size().unstack(0)[["train", "val", "test"]]
     fig = figuras
+
+    # Casi uniformes: qué fracción de su clase representan (indica si es rasgo de la clase o defecto).
+    unif = q["uniformes_por_clase"]
+    clase_unif = max(unif, key=unif.get) if unif else None
+    pct_unif = 100 * unif[clase_unif] / conteo[clase_unif] if clase_unif else 0.0
+
+    # Dispersión (desviaciones y contraste) frente a color medio (medias, brillo, exceso de verde).
+    f_por_var = rank.set_index("caracteristica")["F"]
+    disp = ["desv_r", "desv_g", "desv_b", "contraste"]
+    f_disp = f_por_var[disp].mean()
+    f_color = f_por_var.drop(disp).mean()
+    if f_disp > f_color:
+        concl_disp = (f"La **dispersión de intensidades** dentro de la imagen (desviaciones por canal y "
+                      f"contraste; F medio {f_disp:,.0f}) separa las clases mejor que el **color medio** "
+                      f"(F medio {f_color:,.0f}): la variación interna de la escena importa más que su tono.")
+    else:
+        concl_disp = (f"El **color medio** (F medio {f_color:,.0f}) separa las clases mejor que la "
+                      f"**dispersión de intensidades** (F medio {f_disp:,.0f}).")
+    n_elim = n - acciones["imagenes_finales"]
+    concl_calidad = (
+        "No se encontraron imágenes ilegibles, de tamaño incorrecto, con valores faltantes ni duplicadas; "
+        "no fue necesario eliminar ninguna." if n_elim == 0 else
+        f"La limpieza eliminó {n_elim:,} imágenes ({100 * n_elim / n:.2f} %) por ser ilegibles, de tamaño "
+        "incorrecto o duplicadas."
+    )
 
     return f"""# Reporte de resumen de los datos
 
@@ -66,7 +92,8 @@ def render_summary(*, feats: pd.DataFrame, limpio: pd.DataFrame, q: dict, accion
 | Casi uniformes (contraste < 2) | {q['uniformes']} |
 
 - Brillo atípico por clase: {_dict_txt(q['brillo_atipicas_por_clase'])}.
-- Imágenes casi uniformes por clase: {_dict_txt(q['uniformes_por_clase'])}.
+- Imágenes casi uniformes por clase: {_dict_txt(q['uniformes_por_clase'])}.{f" Son el {pct_unif:.0f} % de {clase_unif}: más que un defecto, es un rasgo propio de esa clase (superficies homogéneas)." if clase_unif and pct_unif >= 20 else ""}
+- **Valores faltantes:** una imagen ilegible no tendría características (quedarían en `NaN`); la política es eliminarla en lugar de imputar, porque no hay forma fiable de reconstruir sus píxeles. Se encontraron {q['ilegibles']} casos.
 
 **Acciones de limpieza aplicadas** (`src/eurosat_landuse/preprocessing/cleaning.py`):
 
@@ -141,6 +168,15 @@ Se midió cuánto separa cada característica a las clases con ANOVA (F) e infor
 ## Partición de los datos
 
 {_tabla(sp.assign(total=sp.sum(axis=1)).rename_axis('clase'), formato='{:.0f}')}
+
+## Conclusiones
+
+1. **Calidad:** {concl_calidad}
+2. **Balance:** la razón entre la clase mayor y la menor es {razon:.2f}:1 ({mayor} frente a {menor}). Basta con partición estratificada y reportar macro-F1 junto con la exactitud; no hace falta remuestrear.
+3. **Variables más informativas:** {concl_disp} La más discriminante es `{top['caracteristica']}`.
+4. **Redundancia:** las características de color están muy correlacionadas entre sí (máximo r = {corr.loc[cp[0], cp[1]]:.2f}, {cp[0]}–{cp[1]}); un modelo lineal sobre ellas debe usar pocas o regularizarse.
+5. **Clases difíciles:** los pares más cercanos son {pares_txt}; se espera que concentren los errores del modelo y se revisarán en su matriz de confusión.
+6. **Límite de las características globales:** las nueve características resumen color y contraste, pero no la forma ni la disposición espacial (carreteras, ríos, parcelas), y en el PCA las clases se solapan. Esto justifica un modelo convolucional sobre los píxeles normalizados con las estadísticas de entrenamiento.
 
 ## Reflexión y siguientes pasos
 

@@ -3,6 +3,6 @@
 env_vars*
 credentials*
 **/build/*
-data/
+/data/
 *.zip
 

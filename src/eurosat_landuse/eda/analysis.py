@@ -10,21 +10,19 @@ from PIL import Image
 from sklearn.decomposition import PCA
 from sklearn.feature_selection import f_classif, mutual_info_classif
 
+from eurosat_landuse.preprocessing.cleaning import flag_problems
 from eurosat_landuse.preprocessing.features import FEATURES
 from eurosat_landuse.preprocessing.images import read_image
 
 
 def quality_summary(feats: pd.DataFrame) -> dict:
     """Cuenta los problemas de calidad detectados en la tabla de características sin limpiar."""
+    f = flag_problems(feats)
     legibles = feats[feats["legible"]]
     n_ilegibles = int((~feats["legible"]).sum())
-    tam_raro = int((~((legibles["ancho"] == 64) & (legibles["alto"] == 64) & (legibles["canales"] == 3))).sum())
-
-    g = legibles.groupby("hash_pixeles")
-    tam = g["clase"].transform("size")
-    ncl = g["clase"].transform("nunique")
-    dup_mismo = legibles[(tam > 1) & (ncl == 1)]
-    dup_cruz = legibles[(tam > 1) & (ncl > 1)]
+    tam_raro = int((feats["legible"] & ~f["valida"]).sum())
+    dup_mismo = feats[f["dup_misma_clase"]]
+    dup_cruz = feats[f["dup_entre_clases"]]
 
     q1, q3 = legibles["brillo"].quantile([0.25, 0.75])
     iqr = q3 - q1

@@ -52,15 +52,20 @@ def extract_features(meta: pd.DataFrame, raiz: str | Path, verbose: bool = True)
     return pd.concat([meta.reset_index(drop=True), pd.DataFrame(filas)], axis=1)
 
 
+def read_features(ruta: str | Path) -> pd.DataFrame:
+    """Lee una tabla de características guardada en CSV respetando los tipos de hash y legible."""
+    df = pd.read_csv(ruta, dtype={"hash_pixeles": str}, keep_default_na=False, na_values=[""])
+    df["hash_pixeles"] = df["hash_pixeles"].fillna("")
+    df["legible"] = df["legible"].astype(bool)
+    return df
+
+
 def load_or_extract_features(meta: pd.DataFrame, raiz: str | Path, cache: str | Path,
                              force: bool = False) -> pd.DataFrame:
     """Devuelve las características desde ``cache`` (CSV) si existe; si no, las calcula y guarda."""
     cache = Path(cache)
     if cache.exists() and not force:
-        df = pd.read_csv(cache, dtype={"hash_pixeles": str}, keep_default_na=False, na_values=[""])
-        df["hash_pixeles"] = df["hash_pixeles"].fillna("")
-        df["legible"] = df["legible"].astype(bool)
-        return df
+        return read_features(cache)
     df = extract_features(meta, raiz)
     cache.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(cache, index=False, encoding="utf-8")

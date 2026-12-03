@@ -15,7 +15,7 @@ Cada observación corresponde a un parche de imagen satelital Sentinel-2 almacen
 
 ## Clases de la variable objetivo (`label`)
 
-| Clase | Descripción | Cantidad aproximada |
+| Clase | Descripción | Cantidad |
 | --- | --- | --- |
 | `AnnualCrop` | Cultivos anuales | 3,000 |
 | `Forest` | Zonas boscosas | 3,000 |
@@ -40,7 +40,7 @@ Las tablas que producen los scripts usan nombres en español. Equivalencias con 
 
 ## Tabla de características (`data/processed/eurosat_features.csv`)
 
-Generada por `scripts/eda/main.py` o `scripts/preprocessing/main.py`. Tiene una fila por imagen (27 000 antes de limpiar) y las 5 columnas de metadatos más las siguientes. Los píxeles están en escala 0-255.
+Generada por `scripts/preprocessing/main.py` (el EDA la lee, no la recalcula). Tiene una fila por imagen (27 000 antes de limpiar) y las 5 columnas de metadatos más las siguientes. Los píxeles están en escala 0-255.
 
 | Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
 | --- | --- | --- | --- | --- |
@@ -64,5 +64,6 @@ Es la tabla anterior sin las imágenes eliminadas por la limpieza, más una colu
 
 ## Otros archivos de salida
 
+- `cleaning_actions.json`: `imagenes_iniciales`, `eliminadas_ilegibles_o_tamano`, `eliminadas_duplicados_entre_clases`, `eliminadas_duplicados_misma_clase` e `imagenes_finales`.
 - `normalization_stats.json`: `mean` y `std` por canal (R, G, B), escala [0, 1], más `n_imagenes` usadas (solo entrenamiento).
 - `class_mapping.json`: asignación de cada clase a un entero de 0 a 9 (orden alfabético de las clases).

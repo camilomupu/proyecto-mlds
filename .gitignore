@@ -6,3 +6,4 @@ credentials*
 /data/
 *.zip
 
+*.egg-info/

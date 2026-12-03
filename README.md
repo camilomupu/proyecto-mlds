@@ -16,7 +16,7 @@ Desarrollar, documentar y desplegar un modelo de visión por computador capaz de
 ## 🛠️ Stack y Reproducibilidad
 
 - **Entorno y Cómputo:** Python · Google Colab (GPU)
-- **Versionado:** `Git` (código y documentación) · `DVC` (datos)
+- **Versionado:** `Git` (código y documentación). Los datos no se versionan: se descargan de una fuente pública fija y se regeneran con los scripts (ver `docs/data/data_definition.md`); `DVC` queda previsto para fases posteriores.
 - **Seguimiento de Experimentos:** `MLflow`
 
 ## 📁 Estructura del Proyecto
@@ -31,11 +31,12 @@ Desarrollar, documentar y desplegar un modelo de visión por computador capaz de
 ```bash
 pip install -e .
 python scripts/data_acquisition/main.py     # descarga EuroSAT en data/raw/ (o use carga_datos.ipynb)
-python scripts/eda/main.py                  # genera docs/data/data_summary.md y docs/data/figures/
 python scripts/preprocessing/main.py        # genera data/processed/ (no se versiona)
+python scripts/eda/main.py                  # lee data/processed/ y genera docs/data/data_summary.md y docs/data/figures/
 ```
 
 ## 👥 Integrantes
 
 - **Daniel Camilo Muñoz Puentes**
 - **Daniel Felipe Pacheco Monroy**
+- **César Felipe Pineda Ortiz**

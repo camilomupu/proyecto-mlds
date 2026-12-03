@@ -25,7 +25,8 @@ def _save(fig, ruta: Path) -> str:
 
 
 def class_distribution(df: pd.DataFrame, ruta: Path) -> str:
-    cuentas = df["clase"].value_counts().sort_values()
+    # Orden estable en empates: de abajo hacia arriba, así que el alfabético queda arriba.
+    cuentas = df["clase"].value_counts().sort_index(ascending=False).sort_values(kind="stable")
     fig, ax = plt.subplots(figsize=(6, 3.6))
     ax.barh(cuentas.index, cuentas.values, color="#3b6ea5")
     for i, v in enumerate(cuentas.values):
@@ -79,7 +80,7 @@ def mean_color_per_class(df: pd.DataFrame, ruta: Path) -> str:
 def brightness_boxplot(df: pd.DataFrame, ruta: Path) -> str:
     orden = df.groupby("clase")["brillo"].median().sort_values().index
     fig, ax = plt.subplots(figsize=(8, 3.8))
-    ax.boxplot([df.loc[df["clase"] == c, "brillo"] for c in orden], vert=True, showfliers=True,
+    ax.boxplot([df.loc[df["clase"] == c, "brillo"] for c in orden], showfliers=True,
                flierprops={"markersize": 2, "alpha": 0.4})
     ax.set_xticks(range(1, len(orden) + 1))
     ax.set_xticklabels(orden, rotation=40, ha="right")

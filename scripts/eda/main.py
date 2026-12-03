@@ -41,8 +41,8 @@ def main() -> None:
 
     feats = read_features(pdir / "eurosat_features.csv")          # sin limpiar
     split = read_features(pdir / "eurosat_clean_split.csv")       # limpio + columna particion
-    acciones = json.loads((pdir / "cleaning_actions.json").read_text())
-    stats = json.loads((pdir / "normalization_stats.json").read_text())
+    acciones = json.loads((pdir / "cleaning_actions.json").read_text(encoding="utf-8"))
+    stats = json.loads((pdir / "normalization_stats.json").read_text(encoding="utf-8"))
 
     q = an.quality_summary(feats)
     por_clase = an.feature_stats_by_class(split)

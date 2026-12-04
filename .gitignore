@@ -1,9 +1,11 @@
 **/*__pycache__/*
+/.venv/
 *.env
 env_vars*
 credentials*
 **/build/*
-/data/
+/data/processed/
+/data/raw/eurosat_metadata.csv
 *.zip
 
 *.egg-info/

@@ -51,7 +51,7 @@ Se sigue el ciclo de vida de **Team Data Science Process (TDSP)**, con las misma
 - **Partición:** conjuntos de entrenamiento, validación y prueba estratificados por clase y con semilla fija. Los parches que vienen de la misma zona pueden parecerse entre sí; si quedan repartidos entre entrenamiento y prueba, la exactitud medida puede salir más alta que la real. Esto se tendrá en cuenta al interpretar los resultados.
 - **Modelamiento:** partir de una red convolucional sencilla y compararla con transferencia de aprendizaje (ajuste fino de una red preentrenada).
 - **Reproducibilidad:** `git` para el código, `DVC` para los datos y `MLflow` (dentro de Colab) para registrar experimentos, métricas y modelos.
-- **Trabajo semanal:** varios commits por semana, de cualquiera de los dos integrantes, para fomentar el trabajo colaborativo y equitativo.
+- **Trabajo semanal:** varios commits por semana, de cualquiera de los tres integrantes, para fomentar el trabajo colaborativo y equitativo.
 
 ## Cronograma
 

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "eurosat_landuse"
 version = "0.2.0"
 authors = [
-    {name = "Daniel Camilo Muñoz Puentes", email = "completar@unal.edu.co"},
+    {name = "Daniel Camilo Muñoz Puentes", email = "danielcamilomu35@gmail.com"},
     {name = "Daniel Felipe Pacheco Monroy", email = "dfpachecom@unal.edu.co"},
     {name = "César Felipe Pineda Ortiz", email = "cfpinedao@unal.edu.co"},
 ]
@@ -19,6 +19,10 @@ dependencies = [
     "pillow",
     "matplotlib",
     "scikit-learn",
+    "dvc[gdrive]>=3,<4",
+    "python-dotenv[cli]>=1,<2",
+    # PyDrive2 admite esta versión, que restringe cryptography a un rango compatible.
+    "pyOpenSSL==24.2.1",
 ]
 
 [tool.setuptools.packages.find]

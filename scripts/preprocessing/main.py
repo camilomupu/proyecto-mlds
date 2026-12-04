@@ -43,9 +43,9 @@ def main() -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     split.to_csv(out / "eurosat_clean_split.csv", index=False, encoding="utf-8")
-    (out / "cleaning_actions.json").write_text(json.dumps(acciones, indent=2))
-    (out / "normalization_stats.json").write_text(json.dumps(stats, indent=2))
-    (out / "class_mapping.json").write_text(json.dumps({c: i for i, c in enumerate(CLASSES)}, indent=2))
+    (out / "cleaning_actions.json").write_text(json.dumps(acciones, indent=2), encoding="utf-8")
+    (out / "normalization_stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    (out / "class_mapping.json").write_text(json.dumps({c: i for i, c in enumerate(CLASSES)}, indent=2), encoding="utf-8")
 
     print("Acciones de limpieza:", acciones)
     print(split["particion"].value_counts().to_string())

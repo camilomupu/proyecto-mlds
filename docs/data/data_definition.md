@@ -4,7 +4,7 @@
 
 El conjunto de datos utilizado es **EuroSAT** (Helber et al., 2019), en su versión **RGB**. Contiene 27,000 imágenes satelitales tomadas por el satélite Sentinel-2 sobre distintas zonas de Europa, etiquetadas en 10 clases de uso del suelo.
 
-Los datos se obtienen de forma pública desde el repositorio oficial en Zenodo (`https://zenodo.org/record/7711810`, archivo `EuroSAT_RGB.zip`). Si Zenodo no responde, cada forma de carga tiene un respaldo distinto (ver abajo).
+La fuente original es el [registro de Zenodo](https://zenodo.org/records/7711810), que distribuye `EuroSAT_RGB.zip`. La versión del equipo se recupera con DVC como carpeta de imágenes.
 
 ## Especificación de los scripts para la carga de datos
 
@@ -25,8 +25,8 @@ Ambas formas verifican primero si el conjunto ya existe en `data/raw/` y solo de
 
 ### Base de datos de destino
 
-- Este proyecto no utiliza una base de datos relacional ni un almacén de destino externo. Los datos se conservan en el sistema de archivos local: `data/raw/` (imágenes crudas) y `data/processed/` (tablas de características, partición y estadísticas).
-- **Versionado de los datos:** la carpeta `data/` no se sube a git (está en `.gitignore`) y por ahora **no se usa DVC**. La reproducibilidad se garantiza de otra forma: la fuente es pública y fija (registro de Zenodo 7711810), el script de carga valida el conteo exacto por clase, y todo lo que hay en `data/processed/` se regenera de forma determinista (semilla 42) ejecutando los scripts. DVC queda previsto en el marco del proyecto para cuando haya datos derivados costosos de regenerar (p. ej. modelos entrenados).
+- Los scripts trabajan con el sistema de archivos local. Las imágenes están en `data/raw/` y las tablas de características, partición y estadísticas se generan en `data/processed/`.
+- **Versionado de los datos:** DVC registra `data/raw/EuroSAT_RGB/` y Git guarda `data/raw/EuroSAT_RGB.dvc`. Los scripts regeneran los metadatos y `data/processed/` a partir de las imágenes. [Flujo de datos con DVC](dvc_google_drive.md).
 
 ## Preprocesamiento y análisis exploratorio (fase 2)
 

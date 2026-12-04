@@ -16,7 +16,7 @@ Desarrollar, documentar y desplegar un modelo de visión por computador capaz de
 ## 🛠️ Stack y Reproducibilidad
 
 - **Entorno y Cómputo:** Python · Google Colab (GPU)
-- **Versionado:** `Git` (código y documentación). Los datos no se versionan: se descargan de una fuente pública fija y se regeneran con los scripts (ver `docs/data/data_definition.md`); `DVC` queda previsto para fases posteriores.
+- **Versionado:** Git guarda el código y el puntero de DVC para `data/raw/EuroSAT_RGB/`. Google Drive es el remoto del proyecto. [Flujo de datos](docs/data/dvc_google_drive.md).
 - **Seguimiento de Experimentos:** `MLflow`
 
 ## 📁 Estructura del Proyecto
@@ -28,12 +28,21 @@ Desarrollar, documentar y desplegar un modelo de visión por computador capaz de
 
 ## ▶️ Cómo ejecutar (fases 1 y 2)
 
-```bash
-pip install -e .
-python scripts/data_acquisition/main.py     # descarga EuroSAT en data/raw/ (o use carga_datos.ipynb)
-python scripts/preprocessing/main.py        # genera data/processed/ (no se versiona)
-python scripts/eda/main.py                  # lee data/processed/ y genera docs/data/data_summary.md y docs/data/figures/
+Desde la raíz, crea y activa un entorno virtual. En Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
+
+```bash
+python -m pip install -e .
+python scripts/data_acquisition/main.py
+python scripts/preprocessing/main.py
+python scripts/eda/main.py
+```
+
+El script de adquisición usa las imágenes locales o descarga EuroSAT de Zenodo. Para recuperar la versión del equipo desde Drive, sigue el [flujo con DVC](docs/data/dvc_google_drive.md).
 
 ## 👥 Integrantes
 

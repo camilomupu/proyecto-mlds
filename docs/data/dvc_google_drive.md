@@ -41,4 +41,12 @@ dvc add data/raw/EuroSAT_RGB
 dotenv run -- dvc push
 ```
 
-Después publica el puntero actualizado en Git. En el primer envío incluye también la configuración del remoto.
+Cuando la subida a Drive termine correctamente, guarda el puntero actualizado en Git y publícalo en la rama del equipo.
+
+```bash
+git add data/raw/EuroSAT_RGB.dvc
+git commit -m "data(dvc): actualiza las imágenes de EuroSAT"
+git push
+```
+
+Así el equipo recibe el puntero con `git pull` y recupera esa versión con `dvc pull`.

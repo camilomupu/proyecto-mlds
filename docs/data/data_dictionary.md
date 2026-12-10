@@ -40,7 +40,7 @@ Las tablas que producen los scripts usan nombres en español. Equivalencias con 
 
 ## Tabla de características (`data/processed/eurosat_features.csv`)
 
-Generada por `scripts/preprocessing/main.py` (el EDA la lee, no la recalcula). Tiene una fila por imagen (27 000 antes de limpiar) y las 5 columnas de metadatos más las siguientes. Los píxeles están en escala 0-255.
+Generada por `scripts/preprocessing/main.py` (el EDA la lee, no la recalcula). Tiene una fila por imagen (27.000 antes de limpiar) y las 5 columnas de metadatos más las siguientes. Los píxeles están en escala 0-255.
 
 | Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
 | --- | --- | --- | --- | --- |

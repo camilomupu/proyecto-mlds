@@ -21,6 +21,7 @@ NOMBRES_MODELOS = {
     "cnn_sin_aumento": "CNN sin aumento",
     "cnn_con_aumento": "CNN con aumento",
     "cnn_batch_norm": "CNN con Batch Normalization",
+    "transferencia_efficientnetb0": "Transferencia (EfficientNetB0)",
 }
 
 

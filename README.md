@@ -114,6 +114,17 @@ python scripts/evaluation/main.py --metrics data/processed/modelamiento_keras_02
 
 El diseño y los resultados de los experimentos se describen en el [reporte de línea base](docs/modeling/baseline_models.md).
 
+### Selección de características, transferencia de aprendizaje y prueba
+
+```bash
+python scripts/feature_selection/main.py   # compara color, HOG, ANOVA F y PCA con la regresión logística
+python scripts/training/transfer.py        # EfficientNetB0 preentrenada: cabeza y luego ajuste fino
+python scripts/evaluation/main.py --metrics data/processed/transferencia_keras/metricas_validacion.json
+python scripts/evaluation/test.py --model data/processed/transferencia_keras/transferencia_efficientnetb0.keras --name "Transferencia (EfficientNetB0)"
+```
+
+`test.py` evalúa en la partición de prueba el modelo elegido con validación y se niega a repetir la evaluación si ya existe `metricas_prueba.json`. El modelo elegido y sus resultados están en el [reporte del modelo](docs/modeling/model_report.md).
+
 ## 👥 Integrantes
 
 - **Daniel Camilo Muñoz Puentes**

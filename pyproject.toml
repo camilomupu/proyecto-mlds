@@ -19,11 +19,17 @@ dependencies = [
     "pillow",
     "matplotlib",
     "scikit-learn",
+    "scikit-image>=0.24,<1",
+    "keras>=3.5,<4",
+    "tensorflow>=2.19,<3",
     "dvc[gdrive]>=3,<4",
     "python-dotenv[cli]>=1,<2",
     # PyDrive2 admite esta versión, que restringe cryptography a un rango compatible.
     "pyOpenSSL==24.2.1",
 ]
+
+[project.optional-dependencies]
+gpu = ["tensorflow[and-cuda]>=2.19,<3; sys_platform == 'linux'"]
 
 [tool.setuptools.packages.find]
 where = ["src/"]

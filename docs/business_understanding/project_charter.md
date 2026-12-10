@@ -21,7 +21,7 @@ Desarrollar un modelo de visión por computador que, dada una imagen satelital p
 
 ### Incluye:
 
-- **Datos disponibles:** el conjunto público *EuroSAT* (Helber et al., 2019), versión RGB: 27 000 imágenes a color de 64x64 píxeles tomadas por Sentinel-2 sobre ciudades de Europa, cada una con su clase. Hay 10 clases: `AnnualCrop`, `Forest`, `HerbaceousVegetation`, `Highway`, `Industrial`, `Pasture`, `PermanentCrop`, `Residential`, `River` y `SeaLake`. Entre 2000 y 3000 imágenes por clase, es decir, un balance razonable (la clase mayoritaria es el 11.1 % del total).
+- **Datos disponibles:** el conjunto público *EuroSAT* (Helber et al., 2019), versión RGB: 27.000 imágenes a color de 64x64 píxeles tomadas por Sentinel-2 sobre ciudades de Europa, cada una con su clase. Hay 10 clases: `AnnualCrop`, `Forest`, `HerbaceousVegetation`, `Highway`, `Industrial`, `Pasture`, `PermanentCrop`, `Residential`, `River` y `SeaLake`. Entre 2000 y 3000 imágenes por clase, es decir, un balance razonable (la clase mayoritaria es el 11.1 % del total).
 - **Resultados esperados:**
   - Un clasificador de imágenes (modelo base de red convolucional y un modelo con transferencia de aprendizaje) entrenado y evaluado sobre EuroSAT.
   - Un flujo reproducible: código en `src/` y `scripts/`, datos versionados y experimentos registrados.
@@ -47,7 +47,7 @@ Desarrollar un modelo de visión por computador que, dada una imagen satelital p
 
 Se sigue el ciclo de vida de **Team Data Science Process (TDSP)**, con las mismas etapas de CRISP-DM: entendimiento del negocio, entendimiento y preparación de los datos, modelamiento, despliegue y evaluación.
 
-- **Datos:** análisis exploratorio de las imágenes (balance de clases, ejemplos por clase, estadísticas de color) y preparación (normalización de los píxeles y aumento de datos). El aumento de datos (data augmentation) puede incluir volteos horizontales y verticales, rotaciones de 90°, recortes pequeños y cambios suaves de brillo o contraste. Se aplica solo al conjunto de entrenamiento; validación y prueba se dejan sin transformaciones aleatorias, y se evitan cambios que alteren el significado de la clase. Para medir su efecto, entrenaremos el mismo modelo con y sin aumento de datos, usando la misma partición, arquitectura y configuración principal, y compararemos las métricas en validación y prueba.
+- **Datos:** análisis exploratorio de las imágenes (balance de clases, ejemplos por clase, estadísticas de color) y preparación (normalización de los píxeles y aumento de datos). El aumento de datos (data augmentation) puede incluir volteos horizontales y verticales, rotaciones de 90°, recortes pequeños y cambios suaves de brillo o contraste. Se aplica solo al conjunto de entrenamiento con transformaciones que conservan la clase. Para medir su efecto, entrenaremos el mismo modelo con y sin aumento de datos, con la misma partición, arquitectura y configuración principal. Compararemos las variantes en validación y reservaremos el conjunto de prueba para el modelo seleccionado.
 - **Partición:** conjuntos de entrenamiento, validación y prueba estratificados por clase y con semilla fija. Los parches que vienen de la misma zona pueden parecerse entre sí; si quedan repartidos entre entrenamiento y prueba, la exactitud medida puede salir más alta que la real. Esto se tendrá en cuenta al interpretar los resultados.
 - **Modelamiento:** partir de una red convolucional sencilla y compararla con transferencia de aprendizaje (ajuste fino de una red preentrenada).
 - **Reproducibilidad:** `git` para el código, `DVC` para los datos y `MLflow` (dentro de Colab) para registrar experimentos, métricas y modelos.
@@ -98,7 +98,7 @@ Para dimensionar lo que costaría si el proyecto se ofreciera a un cliente, usar
 | **II. Infraestructura y software** | | | |
 | GPU en la nube | Entrenamientos y experimentos | $400 | ~100 horas de GPU |
 | Almacenamiento | Dataset, checkpoints y artefactos | $30 | 100 GB por 2 meses |
-| Licencias | Herramientas y librerías | $0 | Todo open source (Python, PyTorch/TensorFlow, scikit-learn) |
+| Licencias | Herramientas y librerías | $0 | Todo open source (Python, Keras con TensorFlow, scikit-learn) |
 | **III. Misceláneos** | | | |
 | Investigación y pruebas | Lectura, pruebas de concepto y ajustes | $500 | Horas de exploración |
 | Contingencia | Imprevistos (aprox. 10 %) | $1,173 | Buffer para gastos inesperados |

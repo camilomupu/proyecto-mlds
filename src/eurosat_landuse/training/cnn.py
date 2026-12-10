@@ -53,6 +53,60 @@ class MacroF1(keras.metrics.F1Score):
         return super().update_state(actual, predicted, sample_weight)
 
 
+def fit_model(
+    model: keras.Model,
+    train: tuple[np.ndarray, np.ndarray],
+    val: tuple[np.ndarray, np.ndarray],
+    *,
+    learning_rate: float,
+    augmentation: bool,
+    epochs: int,
+    patience: int,
+    batch_size: int,
+    checkpoint: Path,
+    initial_best: float | None = None,
+    first_epoch: int = 0,
+) -> list[dict]:
+    """Compila y entrena ``model`` con parada temprana por F1 macro de validación.
+
+    ``ModelCheckpoint`` guarda en ``checkpoint`` la mejor época. Con ``initial_best`` solo
+    sobrescribe el archivo si supera ese F1 (sirve para encadenar etapas de entrenamiento);
+    ``first_epoch`` continúa la numeración de épocas de una etapa anterior.
+    """
+    model.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=learning_rate),
+        loss=keras.losses.SparseCategoricalCrossentropy(),
+        metrics=[keras.metrics.SparseCategoricalAccuracy(name="exactitud"),
+                 MacroF1(average="macro", name="f1_macro")],
+    )
+    train_data = training_batches(*train, batch_size, augmentation)
+    val_data = tf.data.Dataset.from_tensor_slices(val).batch(batch_size).prefetch(tf.data.AUTOTUNE)
+    selection = {"monitor": "val_f1_macro", "mode": "max"}
+    result = model.fit(
+        train_data,
+        validation_data=val_data,
+        epochs=epochs,
+        shuffle=False,  # training_batches ya mezcla las imágenes de entrenamiento.
+        callbacks=[
+            keras.callbacks.EarlyStopping(**selection, patience=patience, restore_best_weights=True),
+            keras.callbacks.ModelCheckpoint(checkpoint, **selection, save_best_only=True,
+                                            initial_value_threshold=initial_best),
+        ],
+        verbose=2,
+    )
+    return [
+        {
+            "epoca": first_epoch + epoch + 1,
+            "perdida_train": float(result.history["loss"][epoch]),
+            "perdida_val": float(result.history["val_loss"][epoch]),
+            "exactitud_train": float(result.history["exactitud"][epoch]),
+            "exactitud_val": float(result.history["val_exactitud"][epoch]),
+            "f1_macro_val": float(result.history["val_f1_macro"][epoch]),
+        }
+        for epoch in range(len(result.epoch))
+    ]
+
+
 def train_cnn(
     train: tuple[np.ndarray, np.ndarray],
     val: tuple[np.ndarray, np.ndarray],
@@ -70,37 +124,8 @@ def train_cnn(
     keras.backend.clear_session()
     keras.utils.set_random_seed(SEED)
     model = build_cnn(num_classes, stats, batch_normalization)
-    model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=0.001),
-        loss=keras.losses.SparseCategoricalCrossentropy(),
-        metrics=[keras.metrics.SparseCategoricalAccuracy(name="exactitud"),
-                 MacroF1(average="macro", name="f1_macro")],
-    )
-    train_data = training_batches(*train, batch_size, augmentation)
-    val_data = tf.data.Dataset.from_tensor_slices(val).batch(batch_size).prefetch(tf.data.AUTOTUNE)
-    selection = {"monitor": "val_f1_macro", "mode": "max"}
-    result = model.fit(
-        train_data,
-        validation_data=val_data,
-        epochs=epochs,
-        shuffle=False,  # training_batches ya mezcla las imágenes de entrenamiento.
-        callbacks=[
-            keras.callbacks.EarlyStopping(**selection, patience=patience, restore_best_weights=True),
-            keras.callbacks.ModelCheckpoint(checkpoint, **selection, save_best_only=True),
-        ],
-        verbose=2,
-    )
-    history = [
-        {
-            "epoca": epoch + 1,
-            "perdida_train": float(result.history["loss"][epoch]),
-            "perdida_val": float(result.history["val_loss"][epoch]),
-            "exactitud_train": float(result.history["exactitud"][epoch]),
-            "exactitud_val": float(result.history["val_exactitud"][epoch]),
-            "f1_macro_val": float(result.history["val_f1_macro"][epoch]),
-        }
-        for epoch in range(len(result.epoch))
-    ]
+    history = fit_model(model, train, val, learning_rate=0.001, augmentation=augmentation,
+                        epochs=epochs, patience=patience, batch_size=batch_size, checkpoint=checkpoint)
     best_model = keras.saving.load_model(checkpoint, compile=False)
     predictions = best_model.predict(val[0], batch_size=batch_size, verbose=0).argmax(axis=1)
     return predictions, history

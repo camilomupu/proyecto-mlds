@@ -92,6 +92,36 @@ def save_learning_curves(histories: dict, output: Path) -> None:
     fig.savefig(output, dpi=160)
 
 
+def save_feature_selection(results: dict, output: Path) -> None:
+    """Compara el F1 macro de validación según el número de variables y la técnica usada."""
+    fig = Figure(figsize=(10.5, 4), layout="constrained")
+    FigureCanvasAgg(fig)
+    sets_axis, curve_axis = fig.subplots(1, 2, width_ratios=(1, 1.6))
+
+    sets = results["conjuntos"]
+    names = [row["conjunto"] for row in sets]
+    scores = [row["f1_macro"] for row in sets]
+    bars = sets_axis.barh(names, scores, color="#52799e")
+    sets_axis.bar_label(bars, [f"{s:.3f}  ({row['n_variables']} var.)" for s, row in zip(scores, sets)],
+                        padding=3, fontsize=8)
+    sets_axis.set(title="Conjuntos completos", xlabel="F1 macro en validación", xlim=(0, 1.15))
+    sets_axis.invert_yaxis()
+
+    anova, pca = results["anova"], results["pca"]
+    curve_axis.plot([r["k"] for r in anova], [r["f1_macro"] for r in anova], marker="o",
+                    color="#147d73", label="ANOVA F (SelectKBest)")
+    curve_axis.plot([r["n_componentes"] for r in pca], [r["f1_macro"] for r in pca], marker="s",
+                    color="#8b583a", label="PCA (componentes)")
+    complete = next(r for r in sets if r["conjunto"] == results["conjunto_base"])
+    curve_axis.axhline(complete["f1_macro"], color="#283843", linestyle=":",
+                       label=f"Sin selección ({complete['n_variables']} var.)")
+    curve_axis.set(title=f"Selección sobre {results['conjunto_base']}", xlabel="Número de variables",
+                   ylabel="F1 macro en validación")
+    curve_axis.grid(alpha=0.25)
+    curve_axis.legend(fontsize=8, frameon=False)
+    fig.savefig(output, dpi=160)
+
+
 def save_confusion_matrices(matrix: np.ndarray, classes: list[str], title: str, output: Path) -> None:
     """Guarda los conteos y los porcentajes normalizados por clase real."""
     totals = matrix.sum(axis=1, keepdims=True)

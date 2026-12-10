@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from skimage.color import rgb2gray
+from skimage.feature import hog
 
 from eurosat_landuse.preprocessing.images import read_image
 
@@ -15,6 +17,23 @@ FEATURES = [
     "desv_r", "desv_g", "desv_b",
     "brillo", "contraste", "exceso_verde",
 ]
+
+
+def extract_hog(images: np.ndarray) -> np.ndarray:
+    """
+    Resume la orientación de los bordes en regiones de cada imagen mediante HOG.
+
+    Args:
+        images: Arreglo de imágenes RGB de tamaño 64 × 64.
+
+    Returns:
+        Matriz con un vector de características HOG por imagen.
+    """
+    return np.stack([
+        hog(rgb2gray(image), orientations=9, pixels_per_cell=(16, 16),
+            cells_per_block=(2, 2), block_norm="L2-Hys")
+        for image in images
+    ])
 
 
 def image_features(arr: np.ndarray) -> dict:

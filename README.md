@@ -22,8 +22,10 @@ Desarrollar, documentar y desplegar un modelo de visión por computador capaz de
 ## 📁 Estructura del Proyecto
 
 - `docs/` — Documentación TDSP por fase (`business_understanding/`, `data/`, `modeling/`, `deployment/`, `acceptance/`).
-- `scripts/` — Notebooks y scripts ejecutables por etapa (`data_acquisition/`, `eda/`, `preprocessing/`, `training/`, `evaluation/`).
-- `src/eurosat_landuse/` — Código fuente modular: `database/` (carga), `preprocessing/` (limpieza y partición), `eda/` (análisis), `visualization/` (figuras).
+- `scripts/` — Notebooks y scripts ejecutables por etapa (`data_acquisition/`, `eda/`, `preprocessing/`, `feature_selection/`, `training/`, `evaluation/`, `deployment/`).
+- `src/eurosat_landuse/` — Código fuente modular: `database/` (carga), `preprocessing/` (limpieza, partición y selección de características), `eda/` (análisis), `models/` y `training/` (modelos), `evaluation/` (métricas), `visualization/` (figuras), `deployment/` (API).
+- `tests/` — Pruebas automáticas de la API.
+- `Dockerfile` y `deployment/` — Imagen y dependencias del servicio.
 - `pyproject.toml` — Definición y dependencias del proyecto.
 
 ## ▶️ Cómo ejecutar (fases 1 y 2)
@@ -124,6 +126,20 @@ python scripts/evaluation/test.py --model data/processed/transferencia_keras/tra
 ```
 
 `test.py` evalúa en la partición de prueba el modelo elegido con validación y se niega a repetir la evaluación si ya existe `metricas_prueba.json`. El modelo elegido y sus resultados están en el [reporte del modelo](docs/modeling/model_report.md).
+
+## 🚀 Despliegue (fase 4)
+
+El modelo final se sirve con una API REST (FastAPI) empaquetada en Docker y registrada en MLflow. Requiere el modelo en `data/processed/transferencia_keras/` (fase 3).
+
+```bash
+docker build -t eurosat-api:1 .
+docker run -p 8000:8000 eurosat-api:1          # documentación interactiva en http://localhost:8000/docs
+curl -F "files=@data/raw/EuroSAT_RGB/Forest/Forest_1.jpg" http://localhost:8000/predict
+```
+
+Sin Docker: `python -m pip install -e ".[despliegue]"` y `uvicorn eurosat_landuse.deployment.api:app --port 8000`. Pruebas: `python -m pytest tests -q`. Registro en MLflow: `python scripts/deployment/register_mlflow.py`.
+
+Arquitectura, configuración, seguridad, mantenimiento y costos: [documentación del despliegue](docs/deployment/deploymentdoc.md).
 
 ## 👥 Integrantes
 

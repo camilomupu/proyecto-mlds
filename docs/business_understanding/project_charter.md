@@ -25,7 +25,7 @@ Desarrollar un modelo de visión por computador que, dada una imagen satelital p
 - **Resultados esperados:**
   - Un clasificador de imágenes (modelo base de red convolucional y un modelo con transferencia de aprendizaje) entrenado y evaluado sobre EuroSAT.
   - Un flujo reproducible: código en `src/` y `scripts/`, datos versionados y experimentos registrados.
-  - Un despliegue de demostración (no producción) que reciba una imagen y devuelva su clase. Usaremos Google Colab para ejecutar MLflow y registrar los experimentos y modelos. Para acceder a la interfaz web de MLflow, expondremos el puerto local del servidor (`127.0.0.1:5000`) con `ngrok` mediante la librería `pyngrok`, lo que nos dará una URL pública temporal para consultar el tablero desde el navegador. La demo será un notebook o una app sencilla que cargue el modelo y prediga.
+  - Un servicio de predicción que reciba una o varias imágenes y devuelva su clase: una API REST empaquetada en Docker, lista para ejecutarse en local o en una plataforma en la nube, con el modelo registrado en MLflow junto con sus métricas y reportes. [Documentación del despliegue](../deployment/deploymentdoc.md).
   - Documentación de cada fase según la plantilla TDSP (`docs/`).
 - **Criterios de éxito** (propuestos; se ajustarán cuando existan los modelos base):
   - Superar con holgura el modelo trivial que siempre responde la clase mayoritaria (exactitud de 11.1 %).
@@ -41,7 +41,7 @@ Desarrollar un modelo de visión por computador que, dada una imagen satelital p
 - Las bandas espectrales adicionales de Sentinel-2 (la versión multiespectral del conjunto, con 13 bandas); se trabaja con la versión RGB.
 - Series de tiempo y detección de cambios; se mencionan solo como aplicación posible.
 - Decisiones oficiales o legales sobre el territorio: el modelo es una ayuda para el análisis y sus resultados deben validarse.
-- Un despliegue real en producción (con monitoreo, alta disponibilidad y mantenimiento continuo); el despliegue será una demostración académica con MLflow y un notebook o app sencilla.
+- La operación continua del servicio en producción (guardias, acuerdos de disponibilidad y mantenimiento permanente). El servicio queda listo para desplegarse y se documentan su monitoreo, mantenimiento y costos, pero no se opera de forma permanente después del curso.
 
 ## Metodología
 
@@ -60,7 +60,7 @@ Se sigue el ciclo de vida de **Team Data Science Process (TDSP)**, con las misma
 | 1 | Entendimiento del negocio y carga de datos | Project charter, código de carga y diccionario de datos |
 | 2 | Preprocesamiento y análisis exploratorio | EDA, limpieza, aumento de datos y partición de entrenamiento, validación y prueba |
 | 3 | Modelamiento y extracción de características | Modelo base, transferencia de aprendizaje y primeras métricas |
-| 4 | Despliegue | Demo en Colab/MLflow, modelo registrado y documentación del despliegue |
+| 4 | Despliegue | API REST en Docker, modelo registrado en MLflow y documentación del despliegue y la infraestructura |
 | 5 | Evaluación y entrega final | Evaluación sobre el conjunto de prueba, informe, documentación TDSP y presentación |
 
 El límite semanal para registrar los avances es el jueves a las 12:00 p.m.

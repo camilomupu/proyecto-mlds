@@ -1,0 +1,12 @@
+# Dependencias mínimas de la imagen de la API (solo inferencia en CPU).
+# No se instala el paquete completo: evita DVC, scikit-learn, matplotlib, etc.
+# "tensorflow" y no "tensorflow-cpu": en Linux ya funciona solo con CPU (CUDA es el extra
+# [and-cuda]) y está disponible en la misma versión con la que se entrenó el modelo (2.22);
+# tensorflow-cpu para Linux se quedó en 2.20.
+tensorflow>=2.22,<3
+keras>=3.5,<4
+numpy
+pillow
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9

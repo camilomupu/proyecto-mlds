@@ -1,0 +1,10 @@
+# El contexto de Docker solo necesita el código de la API y el modelo final.
+*
+!Dockerfile
+!deployment/requirements.txt
+!src/eurosat_landuse/__init__.py
+!src/eurosat_landuse/deployment/
+!data/processed/transferencia_keras/transferencia_efficientnetb0.keras
+!data/processed/transferencia_keras/class_mapping.json
+!data/processed/transferencia_keras/metricas_prueba.json
+**/__pycache__

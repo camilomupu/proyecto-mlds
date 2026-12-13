@@ -9,3 +9,7 @@ credentials*
 *.zip
 
 *.egg-info/
+
+# MLflow local
+/mlflow.db
+/mlruns/

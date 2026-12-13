@@ -1,0 +1,6 @@
+outs:
+- md5: 796da51f969f97034c0653099b645ea3.dir
+  size: 38978366
+  nfiles: 9
+  hash: md5
+  path: transferencia_keras

@@ -129,7 +129,7 @@ python scripts/evaluation/test.py --model data/processed/transferencia_keras/tra
 
 ## 🚀 Despliegue (fase 4)
 
-El modelo final se sirve con una API REST (FastAPI) empaquetada en Docker y registrada en MLflow. Requiere el modelo en `data/processed/transferencia_keras/` (fase 3).
+El modelo final se sirve con una API REST (FastAPI) empaquetada en Docker y registrada en MLflow. El modelo está versionado con DVC: recupéralo con `dotenv run -- dvc pull data/processed/transferencia_keras.dvc` ([flujo con DVC](docs/data/dvc_google_drive.md)).
 
 ```bash
 docker build -t eurosat-api:1 .

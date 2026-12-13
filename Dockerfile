@@ -1,5 +1,5 @@
 # API del clasificador EuroSAT. Construir desde la raíz del repositorio, con el modelo ya en
-# data/processed/transferencia_keras/ (entrenamiento o dvc pull):
+# data/processed/transferencia_keras/ (dotenv run -- dvc pull data/processed/transferencia_keras.dvc):
 #
 #   docker build -t eurosat-api:1 .
 #   docker run -p 8000:8000 eurosat-api:1

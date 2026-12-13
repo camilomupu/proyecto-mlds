@@ -4,7 +4,8 @@
 env_vars*
 credentials*
 **/build/*
-/data/processed/
+/data/processed/*
+!/data/processed/transferencia_keras.dvc
 /data/raw/eurosat_metadata.csv
 *.zip
 

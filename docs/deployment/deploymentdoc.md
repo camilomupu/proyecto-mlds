@@ -2,7 +2,7 @@
 
 El modelo final (EfficientNetB0 ajustada a EuroSAT, 96,35 % de exactitud en prueba) se expone como una **API REST** con FastAPI, empaquetada en un **contenedor Docker** y registrada en **MLflow**. Cualquier cliente puede enviar una o varias imágenes y recibir la clase de uso del suelo con sus probabilidades. [Reporte del modelo](../modeling/model_report.md).
 
-> **Pendiente de decisión del equipo:** (1) la plataforma donde se publica el contenedor (sección [Plataforma](#plataforma-de-despliegue)) y (2) dónde se versiona el archivo del modelo (sección [Origen del modelo](#origen-del-modelo)). El código no depende de esas decisiones.
+> **Pendiente de decisión del equipo:** la plataforma donde se publica el contenedor (sección [Plataforma](#plataforma-de-despliegue)). El código no depende de esa decisión.
 
 ## Infraestructura
 
@@ -97,7 +97,7 @@ Dependencias exactas de la imagen: [`deployment/requirements.txt`](../../deploym
 | [`deployment/requirements.txt`](../../deployment/requirements.txt) | Dependencias de la imagen |
 | [`scripts/deployment/register_mlflow.py`](../../scripts/deployment/register_mlflow.py) | Registro del modelo, métricas y reportes en MLflow |
 | [`tests/test_api.py`](../../tests/test_api.py) | Pruebas automáticas de la API (incluye una con el modelo real) |
-| `data/processed/transferencia_keras/` | Modelo, mapa de clases y métricas (no se versiona en git; ver abajo) |
+| `data/processed/transferencia_keras/` | Modelo, mapa de clases y métricas (versionado con DVC; ver abajo) |
 
 ### Variables de entorno
 
@@ -117,11 +117,19 @@ Ninguna es obligatoria en local.
 
 ### Origen del modelo
 
-El archivo del modelo no está en git (pesa 38 MB y `data/` se excluye). Hoy se genera con el entrenamiento de la fase 3 y queda en `data/processed/transferencia_keras/`. **Pendiente:** el equipo decidirá dónde versionarlo (por ejemplo, el remoto DVC de Google Drive que ya usa para las imágenes); entonces se obtendrá con `dvc pull` antes de construir la imagen.
+El modelo se versiona con **DVC en el mismo Google Drive que las imágenes**. Git guarda el puntero [`data/processed/transferencia_keras.dvc`](../../data/processed/transferencia_keras.dvc) y Drive guarda la carpeta `transferencia_keras/` (9 archivos, 39 MB): el modelo `.keras`, el mapa de clases, las métricas de validación y prueba, los informes y las figuras. Antes de construir la imagen o arrancar la API se recupera con la credencial del equipo ([flujo con DVC](../data/dvc_google_drive.md)):
+
+```bash
+dotenv run -- dvc pull data/processed/transferencia_keras.dvc
+```
+
+Una versión nueva del modelo se publica con `dvc add data/processed/transferencia_keras`, `dotenv run -- dvc push` y un commit del puntero, igual que las imágenes.
 
 ## Documentación del despliegue
 
 ### Instrucciones de instalación
+
+Primero se recupera el modelo desde Drive (ver [Origen del modelo](#origen-del-modelo)): `dotenv run -- dvc pull data/processed/transferencia_keras.dvc`.
 
 **Opción A: Docker (recomendada).** Desde la raíz del repositorio, con el modelo en `data/processed/transferencia_keras/`:
 

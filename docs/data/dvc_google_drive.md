@@ -1,6 +1,6 @@
 # Versionado de EuroSAT
 
-DVC versiona `data/raw/EuroSAT_RGB/`. Git guarda el puntero `data/raw/EuroSAT_RGB.dvc` y Google Drive guarda las imágenes.
+DVC versiona `data/raw/EuroSAT_RGB/` y el modelo final `data/processed/transferencia_keras/`. Git guarda los punteros `data/raw/EuroSAT_RGB.dvc` y `data/processed/transferencia_keras.dvc`, y Google Drive guarda las imágenes y el modelo. `dvc pull` recupera ambos; para traer solo uno, pasa su puntero (`dvc pull data/processed/transferencia_keras.dvc`).
 
 ## Local
 
@@ -50,3 +50,5 @@ git push
 ```
 
 Así el equipo recibe el puntero con `git pull` y recupera esa versión con `dvc pull`.
+
+El modelo se publica igual, con `dvc add data/processed/transferencia_keras` y un commit de `data/processed/transferencia_keras.dvc`. Una versión nueva del modelo también se registra en MLflow ([despliegue](../deployment/deploymentdoc.md#instrucciones-de-mantenimiento)).

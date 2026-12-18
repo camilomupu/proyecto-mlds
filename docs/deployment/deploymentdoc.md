@@ -2,7 +2,7 @@
 
 El modelo final (EfficientNetB0 ajustada a EuroSAT, 96,35 % de exactitud en prueba) se expone como una **API REST** con FastAPI, empaquetada en un **contenedor Docker** y registrada en **MLflow**. Cualquier cliente puede enviar una o varias imágenes y recibir la clase de uso del suelo con sus probabilidades. [Reporte del modelo](../modeling/model_report.md).
 
-> **Pendiente de decisión del equipo:** la plataforma donde se publica el contenedor (sección [Plataforma](#plataforma-de-despliegue)). El código no depende de esa decisión.
+> **Alcance de esta entrega:** ejecución local con Docker. El contenedor queda preparado para llevarlo a una plataforma compatible si se decide publicarlo más adelante (sección [Plataforma](#plataforma-de-despliegue)).
 
 ## Infraestructura
 
@@ -42,11 +42,11 @@ El artefacto de despliegue es una imagen Docker, así que corre igual en cualqui
 
 | Opción | Uso | Escalado | Estado |
 | --- | --- | --- | --- |
-| **Local con Docker** | Desarrollo y demostración | Manual (`--scale` o varias réplicas) | Implementada |
-| **Google Cloud Run** | Producción ligera, URL pública con HTTPS | Automático de 0 a N réplicas según el tráfico | Opción en evaluación |
-| **Hugging Face Spaces (Docker)** | Demostración pública gratuita | Una réplica, se suspende si no hay uso | Opción en evaluación |
+| **Local con Docker** | Desarrollo y demostración | Manual (`--scale` o varias réplicas) | Alcance de esta entrega |
+| **Google Cloud Run** | Producción ligera, URL pública con HTTPS | Automático de 0 a N réplicas según el tráfico | Opción futura |
+| **Hugging Face Spaces (Docker)** | Demostración pública gratuita | Una réplica, se suspende si no hay uso | Opción futura |
 
-**Pendiente:** el equipo elegirá la plataforma pública; esta sección se actualizará con la URL y la configuración usada.
+Para esta entrega, el servicio se presenta para ejecución local con Docker.
 
 ### Requisitos técnicos
 

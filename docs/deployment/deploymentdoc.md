@@ -154,6 +154,14 @@ uvicorn eurosat_landuse.deployment.api:app --host 0.0.0.0 --port 8000
 - **Chequeo de salud:** apuntar el de la plataforma a `/health`, con un periodo de gracia de 60 s para el arranque. El `Dockerfile` ya incluye un `HEALTHCHECK`.
 - **Registro en MLflow:** `python scripts/deployment/register_mlflow.py` crea la corrida con parámetros, curvas, métricas de validación y prueba, reportes y el modelo, y le pone el alias `produccion`. Ver el tablero con `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
+### Evidencia de MLflow
+
+Se registró localmente la corrida `transferencia_efficientnetb0` en el experimento `eurosat-landuse`, con sus métricas de validación y prueba. El modelo `eurosat-landuse-clasificador` quedó registrado como versión 1 con el alias `produccion`.
+
+![Corrida y métricas del experimento en MLflow](figures/mlflow_experimento.png)
+
+![Versión 1 del modelo registrado en MLflow](figures/mlflow_modelo_registrado.png)
+
 ### Instrucciones de uso
 
 Desde la terminal:
